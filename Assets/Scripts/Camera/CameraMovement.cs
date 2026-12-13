@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class CameraMovement : MonoBehaviour
@@ -20,7 +21,9 @@ public class CameraMovement : MonoBehaviour
     }
 
     void Update()
-    {
+    {   
+        if (!AppManager.Instance.CanMoveCamera()) return;
+        
         Vector2 moveInput = Vector2.ClampMagnitude(inputSender.MoveValue, 1f);
         Vector2 rotateInput = inputSender.RotateValue;
 
@@ -37,4 +40,27 @@ public class CameraMovement : MonoBehaviour
     }
 
 
+    public void MoveToPosition(Vector3 targetPosition)
+    {   
+        if (!AppManager.Instance.CanMoveCamera()) return;
+        StartCoroutine(MoveToPosition(targetPosition, 1f));
+    }
+    private IEnumerator MoveToPosition(Vector3 targetPosition, float duration)
+    {
+        Vector3 startPosition = transform.position;
+        float elapsedTime = 0f;
+
+        AppManager.Instance.SetState(AppState.Busy);
+
+        while (elapsedTime < duration)
+        {
+            float t = elapsedTime / duration;
+            transform.position = Vector3.Lerp(startPosition, targetPosition, t);
+            elapsedTime += Time.deltaTime;
+            yield return null;
+        }
+
+        transform.position = targetPosition;
+        AppManager.Instance.SetState(AppState.Idle);
+    }
 }

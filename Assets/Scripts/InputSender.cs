@@ -14,10 +14,4 @@ public class InputSender : MonoBehaviour
         moveInput = InputSystem.actions.FindAction("Move");
         rotateInput = InputSystem.actions.FindAction("Look");
     }
-
-    // Update is called once per frame
-    void Update()
-    {
-
-    }
 }
